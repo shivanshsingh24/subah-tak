@@ -118,7 +118,9 @@ const RUKNA=30;
 // the body is thrown forward to catch up, and now and then she stops dead and her neck snaps over.
 // K.jerk (0..1, from the brain) = frozen and twisted; K.lunge (1 = gathering, 2 = leaping).
 function poseDadi(K,sp,t,mode){
-  const dt=clamp(t-K.lt,0,.1);K.lt=t;const e=1-Math.exp(-7*dt),ch=mode==='chase',sl=mode==='sleep',a=clamp(sp/1.05,0,1.25),q0=K.ph,q=q0+.42*Math.sin(q0*2-.5),D=Math.sin(q);K.mix+=((ch?1:0)-K.mix)*e;const m=K.mix,br=Math.sin(t*(sl?1.7:2.6));
+  const dt=clamp(t-K.lt,0,.1);K.lt=t;const e=1-Math.exp(-7*dt),ch=mode==='chase',sl=mode==='sleep',a0=clamp(sp/1.05,0,1.25),q0=K.ph,q=q0+.42*Math.sin(q0*2-.5),D=Math.sin(q);K.mix+=((ch?1:0)-K.mix)*e;const m=K.mix,br=Math.sin(t*(sl?1.7:2.6));
+  // Upright she does not walk: she hangs in the air, feet limp, and glides. On all fours, asleep, or bent down to look under a bed she is on the floor.
+  const fly=sl||K.crawl||(K.cr||0)>.25||(K.peek||0)>.05&&K.low?0:1;K.hv=K.hv===undefined?fly:K.hv+(fly-K.hv)*(1-Math.exp(-(fly?1.9:12)*dt));const hv=Sm(clamp(K.hv,0,1)),a=a0*(1-.94*hv);
   // spring towards the twisted pose: very fast in, with a tremble while it holds
   const J=sl?0:K.jerk||0;K.jn=(K.jn||0)+(J-(K.jn||0))*(1-Math.exp(-(J?34:15)*dt));const jn=K.jn,js=K.js||1,tr=jn*(Math.sin(t*61)*.035+Math.sin(t*43)*.03);
   const L1=K.lunge===1?1:0,L2=K.lunge===2?1:0;K.l1=(K.l1||0)+(L1-(K.l1||0))*(1-Math.exp(-16*dt));K.l2=(K.l2||0)+(L2-(K.l2||0))*(1-Math.exp(-(L2?26:7)*dt));const l1=K.l1,l2=K.l2;
@@ -128,6 +130,8 @@ function poseDadi(K,sp,t,mode){
   const drop=sl?0:Math.max(0,D);// weight on the bad leg
   K.bod.rotation.x=sl?-Math.PI/2:0;if(sl)K.bod.position.set(0,.17,.8);else K.bod.position.set(-.05*a*drop+Math.cos(q)*.02*a,low-.8-(RIG.ulte?.018:.05)*a*drop+l2*.1,l2*.1);
   const tx=sl?0:.17+.15*m+br*.015+a*(.1*Math.pow(Math.max(0,-D),2)-.03)+l1*.42+l2*.5;K.torso.rotation.set(tx+tr*.4,sl?0:D*.17*a-jn*js*.3+pp*.12,sl?0:(drop*.17-.03)*a+.03+jn*js*.26+pp*.05);
+  if(hv>.01&&!sl){for(let i=0;i<2;i++){const l=K.leg[i],w=Math.sin(t*1.15+i*2.1)*.06;l.u.rotation.x=lerp(l.u.rotation.x,(i?.03:.17)+w+a0*.2,hv);l.u.rotation.y*=1-hv;l.k.rotation.x=lerp(l.k.rotation.x,(i?.2:.42)+Math.sin(t*.9+i)*.07+a0*.16,hv)}
+    K.bod.position.y=lerp(K.bod.position.y,.235+Math.sin(t*1.45)*.034+Math.sin(t*.63)*.018,hv);K.bod.rotation.x=(.05+.16*a0)*hv*(1-l2);K.bod.rotation.z=Math.sin(t*.8)*.035*hv}else K.bod.rotation.z=0;
   const s=clamp(K.swing,0,1),w=s<.45?Sm(s/.45):1,hit=s<.45?0:Sm(clamp((s-.45)/.22,0,1));
   for(let i=0;i<2;i++){const sg=i?1:-1,o=i?1.7:0,A=K.arm[i];
     // the left arm hangs dead and swings late; the right one is drawn up, its hand picking at the air
@@ -136,9 +140,9 @@ function poseDadi(K,sp,t,mode){
     if(s>0){u=lerp(lerp(u,-2.25,w),-1.35,hit);k=lerp(lerp(k,-.7,w),-.35,hit);z=lerp(z,-.42,hit)}if(sl){u=-.1;k=-.2;z=-.28}A.u.rotation.set(u,0,sg*z);A.k.rotation.x=k}
   const pk=sl?0:K.peek||0;if(pk>.01){if(K.low){for(let i=0;i<2;i++){K.leg[i].u.rotation.x=lerp(K.leg[i].u.rotation.x,-1.35,pk);K.leg[i].k.rotation.x=lerp(K.leg[i].k.rotation.x,2.25,pk)}K.bod.position.y-=.53*pk;K.torso.rotation.x=lerp(K.torso.rotation.x,1.8,pk);for(let i=0;i<2;i++){K.arm[i].u.rotation.x=lerp(K.arm[i].u.rotation.x,-2.3,pk);K.arm[i].k.rotation.x=lerp(K.arm[i].k.rotation.x,-.15,pk)}}else K.torso.rotation.x+=.13*pk}
   // turned feet: the toes point back, so a leg that reaches forward would push them through the floor. The ankle gives way and the sole stays flat.
-  for(const l of K.leg)l.f.rotation.x=!RIG.ulte?0:sl?-1.05:Math.max(0,-(l.u.rotation.x+l.k.rotation.x))*.95;
+  for(const l of K.leg)l.f.rotation.x=!RIG.ulte?0:sl?-1.05:lerp(Math.max(0,-(l.u.rotation.x+l.k.rotation.x))*.95,-.85,hv);
   // the back cloth lags behind the body
-  K.sway+=((sl?0:.1*a+.16*m+.3*l2)-K.sway)*(1-Math.exp(-4*dt));K.cloth.rotation.set(sl?0:-tx*.55+Math.sin(q*2+.8)*.05*a+K.sway*.7,0,sl?0:-D*.1*a+Math.sin(t*1.1)*.012);
+  K.sway+=((sl?0:.1*a+.16*m+.3*l2+hv*(.1+.22*a0))-K.sway)*(1-Math.exp(-4*dt));K.cloth.rotation.set(sl?0:-tx*.55+Math.sin(q*2+.8)*.05*a+K.sway*.7,0,sl?0:-D*.1*a+Math.sin(t*1.1)*.012);
   // the head turns first and hangs to one side; when she jerks it snaps right over
   K.hy+=(clamp(K.ty,-1.05,1.05)-K.hy)*(1-Math.exp(-(ch?11:4)*dt));K.hp+=(K.tp-K.hp)*(1-Math.exp(-5*dt));const j=Math.floor(t*.55),f0=t*.55-j,tw=hash2(j)>.45&&!sl?Sm(clamp(f0*16,0,1))*Sm(clamp((1-f0)*9,0,1))*(hash2(j+3)>.5?1:-1):0;
   const jz=sl?0:.1+tw*.3*(1-jn)+jn*js*.82+tr+pp*.16-drop*.1*a+l1*.5;K.jz=jz;K.head.rotation.set(sl?0:-tx*.85+K.hp+(ch?Math.sin(t*19)*.03:0)+Math.abs(D)*.05*a,sl?.3:K.hy+jn*js*.18,jz);
@@ -213,7 +217,7 @@ function killerBrain(G,cfg){
     // Dadi alone: every few seconds she stops dead, twists, and then hurries to make up for it
     if(dadi){if(b.jh>0){b.jh-=dt;if(b.jh<=0){K.jerk=0;b.jb=b.jl*1.15}}else if(b.jb>0)b.jb-=dt;else if(b.st!=='chase'&&!b.peek&&!(b.wait>0&&b.st==='patrol'&&d>9)&&(b.jt-=dt)<=0){b.jt=rand(2.4,6.5);b.jh=b.jl=rand(.35,.85);K.jerk=1;K.js=Math.random()<.5?-1:1;G.jerked(d)}if(b.st==='chase'||b.peek)b.jh=b.jb=K.jerk=0}
     // walk
-    b.react=Math.max(0,b.react-dt);let v=0,hd=0;if(b.react<=0&&b.path&&b.pi<b.path.length&&!(b.wait>0)){let[tx,tz,dr]=b.path[b.pi];v=b.st==='chase'?cfg.run:b.st==='hunt'||b.st==='bahar'?cfg.walk*1.45:cfg.walk;if(K.crawl&&b.st!=='chase')v*=1.4;if(dr&&!dr.arch&&!dr.want){if(dr.lock){if(b.gd!==dr){b.gd=dr;G.ghostGate(dr)}}else if(G.thaam&&G.thaam(dr)){hd=1;b.re=Math.max(b.re,.2)}else{G.killerDoor(dr);b.stuck=.45}}if(dadi)v*=b.jh>0?0:(b.st==='chase'?limp(K.ph,.3)*LC:limp(K.ph,.62)*LW)*(b.jb>0?1.87:1);if(crawl&&b.st==='chase'){v=cfg.run*(cfg.fast||1)*(G.S.gussa?G.S.gussa(G.F):1)*(1.03+.2*Math.sin(t*2.6));if(b.dz>0)v=0;else if(G.S.angel&&!F_soft(G))v=G.dark?cfg.run*3.6:0}if(G.S.angel)b.lg=0;if(b.lg===1)v=0;else if(b.lg===2)v=cfg.run*2.25;else if(b.lg===3)v*=.3;if(hd)v=0;if(b.stuck>0){b.stuck-=dt;v*=.1}const ex=tx-b.x,ez=tz-b.z,l=Math.hypot(ex,ez);if(l<.14)b.pi++;else{const m=Math.min(l,v*dt);b.x+=ex/l*m;b.z+=ez/l*m;if(Z&&Z.on(b.x,b.z,.3)){b.x-=ex/l*m;b.z-=ez/l*m;if(Z.on(b.x,b.z,.3))[b.x,b.z]=Z.gate;b.path=null}const w=Math.atan2(ex,ez);b.dir+=Math.atan2(Math.sin(w-b.dir),Math.cos(w-b.dir))*Math.min(1,dt*8)}}
+    b.react=Math.max(0,b.react-dt);let v=0,hd=0;if(b.react<=0&&b.path&&b.pi<b.path.length&&!(b.wait>0)){let[tx,tz,dr]=b.path[b.pi];v=b.st==='chase'?cfg.run:b.st==='hunt'||b.st==='bahar'?cfg.walk*1.45:cfg.walk;if(K.crawl&&b.st!=='chase')v*=1.4;if(dr&&!dr.arch&&!dr.want){if(dr.lock){if(b.gd!==dr){b.gd=dr;G.ghostGate(dr)}}else if(G.thaam&&G.thaam(dr)){hd=1;b.re=Math.max(b.re,.2)}else{G.killerDoor(dr);b.stuck=.45}}if(dadi)v*=b.jh>0?0:(K.crawl?b.st==='chase'?limp(K.ph,.3)*LC:limp(K.ph,.62)*LW:1+.14*Math.sin(t*1.3))*(b.jb>0?1.87:1);if(crawl&&b.st==='chase'){v=cfg.run*(cfg.fast||1)*(G.S.gussa?G.S.gussa(G.F):1)*(1.03+.2*Math.sin(t*2.6));if(b.dz>0)v=0;else if(G.S.angel&&!F_soft(G))v=G.dark?cfg.run*3.6:0}if(G.S.angel)b.lg=0;if(b.lg===1)v=0;else if(b.lg===2)v=cfg.run*2.25;else if(b.lg===3)v*=.3;if(hd)v=0;if(b.stuck>0){b.stuck-=dt;v*=.1}const ex=tx-b.x,ez=tz-b.z,l=Math.hypot(ex,ez);if(l<.14)b.pi++;else{const m=Math.min(l,v*dt);b.x+=ex/l*m;b.z+=ez/l*m;if(Z&&Z.on(b.x,b.z,.3)){b.x-=ex/l*m;b.z-=ez/l*m;if(Z.on(b.x,b.z,.3))[b.x,b.z]=Z.gate;b.path=null}const w=Math.atan2(ex,ez);b.dir+=Math.atan2(Math.sin(w-b.dir),Math.cos(w-b.dir))*Math.min(1,dt*8)}}
     b.sp=lerp(b.sp,v,Math.min(1,dt*(dadi?18:8)));K.ph+=b.sp*dt*(b.lg===2?.45:1)*(cfg.kind==='bhola'?3.55:cfg.kind==='dadi'?5.4:4.1);b.stepT+=b.sp*dt;if(b.stepT>(cfg.kind==='bhola'?.88:K.crawl?.5:cfg.kind==='dadi'?.58:.76)){b.stepT=0;b.odd=!b.odd;G.killerStep(d,dx,dz,b.odd)}
     // looking into a hiding place: she leans in to the crack of the cupboard, or bends right down to the floor
     if(b.peek&&(!(b.wait>0)||!P.hidden||b.st==='chase'))b.peek=0;K.peek=(K.peek||0)+((b.peek||0)-(K.peek||0))*(1-Math.exp(-dt*(b.peek?2.4:5)));K.low=P.hidden?P.hidden.k==='bed':K.low;let px=0,pz=0;

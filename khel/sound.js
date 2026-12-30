@@ -116,10 +116,10 @@ const Snd=(()=>{
     kpos(x,z,wall,d=3){if(!A)return;setP(A.kp,x,1,z);const u=Math.max(0,Math.min(1,(d-1.6)/12)),f=14000*Math.pow(.06,u)*(wall?.38:1),t=at();A.kl.frequency.setTargetAtTime(Math.max(480,f),t,.12);A.hs.frequency.setTargetAtTime(Math.max(650,f),t,.12);A.kg.gain.setTargetAtTime((wall?.8:1)*(1.35-.45*u),t,.12);A.kh.gain.setTargetAtTime(.24-.1*u,t,.2)},hrtf(on){if(A)A.kp.panningModel=on?'HRTF':'equalpower'},
     ear(x,y,z,fx,fz){if(!A)return;const l=A.c.listener;if(l.positionX){l.positionX.value=x;l.positionY.value=y;l.positionZ.value=z;l.forwardX.value=fx;l.forwardY.value=0;l.forwardZ.value=fz}else{l.setPosition(x,y,z);l.setOrientation(fx,0,fz,0,1,0)}},
     near(v){if(A)A.nr.gain.setTargetAtTime(v,at(),.5)},
-    kstep(sf,v,bad,soft){play(v3(sf),{k:1,v:v*(bad?1.25:1),r:soft?r(.94,1.06):bad?.78:.86})},ghun(v){play(v3('ghun'),{k:1,v,r:r(.94,1.07)})},snore(v){play('snore',{k:1,v,r:r(.93,1.04)})},scrape(v){play('scrape',{k:1,v,r:r(.85,1.05)})},
+    kstep(sf,v,bad,soft){play(v3(sf),{k:1,v:v*(bad?1.25:1),r:soft?r(.94,1.06):bad?.78:.86})},sari(odd){play(v3('leaf'),{k:1,v:odd?.75:.5,r:r(.42,.55)});if(Math.random()<.22)play(v3('creak'),{k:1,v:.16,r:r(.55,.7)})},ghun(v){play(v3('ghun'),{k:1,v,r:r(.94,1.07)})},snore(v){play('snore',{k:1,v,r:r(.93,1.04)})},scrape(v){play('scrape',{k:1,v,r:r(.85,1.05)})},
     // her steps on the other floor: a dull thump through the boards, sometimes the board itself, and the anklet if you tied the beads in
-    over(x,z,v,tied){play(v3('wood'),{v:v*1.5,x,z,y:3.5,lp:340,r:r(.62,.74)});if(Math.random()<.55)play(v3('creak'),{v:v*.5,x,z,y:3.4,lp:900,r:r(.8,1.15),d:.06});if(tied)play(v3('ghun'),{v:v*.8,x,z,y:3.4,lp:2600,r:r(.94,1.06)})},
-    under(x,z,v,tied){play(v3('wood'),{v:v*.8,x,z,y:-2.6,lp:420,r:r(.62,.74)});if(tied)play(v3('ghun'),{v:v*.5,x,z,y:-2.6,lp:2000})},
+    over(x,z,v,tied){play(v3('leaf'),{v:v*1.3,x,z,y:3.5,lp:900,r:r(.42,.55)});if(Math.random()<.8)play(v3('creak'),{v:v*.5,x,z,y:3.4,lp:900,r:r(.8,1.15),d:.06});if(tied)play(v3('ghun'),{v:v*.8,x,z,y:3.4,lp:2600,r:r(.94,1.06)})},
+    under(x,z,v,tied){play(v3('leaf'),{v:v*.8,x,z,y:-2.6,lp:900,r:r(.42,.55)});if(tied)play(v3('ghun'),{v:v*.5,x,z,y:-2.6,lp:2000})},
     shut(x,z,v){play('shut',{x,z,v})},ghanti(x,z){play('ghanti',{x,z,v:1.6})},breathIn(){play('sin',{v:.5})},breath(v){play('sin',{v,r:.8});play('sin',{v:v*.7,r:.62,d:1})},gasp(){play('gasp',{v:1})},
     init,set mute(v){mute=v},get ctx(){return A&&A.c},
     drone(v){if(A)A.dr.gain.setTargetAtTime(v,at(),1.2)},rain(v,ins){if(A&&rainK){rainK.gain.setTargetAtTime(v*.3,at(),.5);rainF.frequency.setTargetAtTime(ins===true?430:ins||1150,at(),.35)}},gaj(v){play('gaj',{v,r:r(.8,1.1)})},

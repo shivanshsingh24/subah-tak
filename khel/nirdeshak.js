@@ -12,7 +12,7 @@ const NIR={
   cap:3.2                   // she never runs faster than this because of the tasks: you run 3.25
 };
 function Nirdeshak(G,X){
-  const {F,P,W,S}=G,K=G.K,C=K.cfg,B={run:C.run,walk:C.walk,sight:C.sight,ears:C.ears,scent:C.scent},$=X.$,di=()=>X.SV.diff,soft=()=>X.SV.soft,N=W.nav,dadi=S.killer.kind==='dadi';
+  const {F,P,W,S}=G,K=G.K,C=K.cfg,B={run:C.run,walk:C.walk,sight:C.sight,ears:C.ears,scent:C.scent},$=X.$,di=()=>X.di(),soft=()=>X.SV.soft,N=W.nav,dadi=S.killer.kind==='dadi';
   const n={t:0,prog:0,rel:0,met:0,th:null,cd:0,fake:rand(25,45),st:rand(22,40),gh:null,off:0,dead:0,gap:0,call:0,ring:0};
   const hyp=Math.hypot,ang=(x,z)=>{const a=Math.atan2(-(x-P.x),-(z-P.z))-P.yaw;return Math.atan2(Math.sin(a),Math.cos(a))};
   if(F.bat===undefined)F.bat=1;
