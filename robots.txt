@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://shivanshsingh24.github.io/subah-tak/sitemap.xml
+Sitemap: https://subahtak.pages.dev/sitemap.xml
