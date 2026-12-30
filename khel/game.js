@@ -528,7 +528,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000||0,dt=Mat
   if(G&&mode!=='pause'){const a=!!G.aas&&mode==='play';Aasra.calm(a,STORIES.indexOf(G.S),[1,.5,0][SV.mus||0]);if(a){G.hb=(G.hb||0)*Math.exp(-dt*2.5);G.kap=0;Snd.near(0)}}
   if(mode==='play'){advance(dt);if(!G)return;hud(dt)}else if(mode==='caught')caught(Math.min(.05,dt));else if(mode==='menu'){G.t+=dt;const K=G.K.K;// she is close; the lamp dies; she is at the door; it dies again; she is half way. Then the sky opens and she is back.
     const s=mSt(),d=[1.72,5.4,3.1][s.i],w=Math.min(1.25,.43*.488*cam.aspect*1.62)*[1,.35,.62][s.i],y=.3,X=9.7-Math.sin(y)*d+Math.cos(y)*w,Z=21.2-Math.cos(y)*d-Math.sin(y)*w;
-    K.root.position.set(X,0,Z);K.root.rotation.y=Math.atan2(cam.position.x-X,cam.position.z-Z);poseKiller(K,0,T,'walk');if(s.i===0){const a=clamp((s.p-2.2)/2.6,0,1);K.head.rotation.z+=.34*a*a*(3-2*a)}}
+    K.root.position.set(X,[-.36,0,-.16][s.i],Z);K.root.rotation.y=Math.atan2(cam.position.x-X,cam.position.z-Z);poseKiller(K,0,T,'walk');if(s.i===0){const a=clamp((s.p-2.2)/2.6,0,1);K.head.rotation.z+=.34*a*a*(3-2*a)}}
   if(!G)return;if(mode!=='pause')subsTick(dt);if(mode!=='pause'&&(mode!=='ui'||cnt%3===0)){look(dt);cam.updateMatrixWorld();if(mode==='play')guide();paint()}
   if(!FX.on&&(gr=(gr+1)%4)===0)$('grain').style.transform=`translate(${(Math.random()*128)|0}px,${(Math.random()*128)|0}px)`;
   if(mode==='play'&&raw<.5){acc+=raw;cnt++;if(cnt>=45){slow=acc/cnt>(q<2?.0205:.029)?slow+1:0;acc=cnt=0;if(slow>=2&&!SV.gfx&&q<QL.length-1){q++;slow=0;SV.q=q;tune();fit()}else if(slow>=3&&SV.gfx!==1&&q===QL.length-1&&rs>.66){rs=Math.max(.65,rs*.86);SV.rs=rs;slow=0;fit()}}}else if(mode==='ui')cnt++}
