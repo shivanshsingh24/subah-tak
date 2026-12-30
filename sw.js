@@ -1,5 +1,5 @@
 // Newest files from the net when there is one; the last copy when there is not. So the game also opens offline after it has been played once.
-const C='subah-tak-1';
+const C='subah-tak-2';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('subah-tak-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // the first visit loads its files before this worker is awake: the page then sends their names here
