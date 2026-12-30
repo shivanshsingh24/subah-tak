@@ -1,0 +1,11 @@
+:root{color-scheme:dark;--bg:#060707;--ink:#efe8da;--dim:#aaa497;--red:#a3211b;--red2:#c42a22;--line:#2a2724}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 Mukta,system-ui,sans-serif}
+img{display:block;max-width:100%;height:auto}h1,h2,h3{font-family:"Rozha One",Georgia,serif;font-weight:400;margin:0;line-height:1.1;text-wrap:balance}p{margin:0}
+a{color:inherit}.w{width:min(1180px,100% - 40px);margin-inline:auto}
+html:not([data-l=hi]) .h,html[data-l=hi] .e{display:none}
+.go{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:21px;line-height:1.2;padding:16px 34px;border-radius:6px;text-decoration:none}.go:hover{background:var(--red2)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.lang{position:absolute;top:20px;right:max(20px,(100% - 1180px)/2);z-index:2;display:flex;background:#060707b8;border-radius:6px;overflow:hidden}
+.lang button{font:600 15px/1 Mukta,sans-serif;color:var(--dim);background:none;border:0;padding:13px 15px;min-height:44px;cursor:pointer}.lang button[aria-pressed=true]{background:var(--ink);color:#141210}
+footer{border-top:1px solid var(--line);margin-top:96px;padding:28px 0 44px;color:var(--dim);font-size:16px}footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
